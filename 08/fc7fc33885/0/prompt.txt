@@ -1,0 +1,39 @@
+I wanna make changes... here is an issue I'm encountering...
+1. some of things I'm unable to see in the mobile. I wanna see all things in the mobile whichever we can see in the laptop.
+2. Make application to mobile ready.
+3. Also, I feel its hard for users to understand it. I wanna kept it simplers as well
+
+Also, I wanna you to suggest something which we can add so everything can be at one place for users...
+Let me know, any steps I've to follow...
+
+---
+
+Yes, lets do whatever you wanna do
+
+---
+
+Now, I wanna you to provide me an informations about things to add more which help users... explore and let me know...
+
+---
+
+continue
+
+---
+
+continue
+
+---
+
+Will it affect anyway if I clear cache? I wanna you to help me to clear things by which it doesn't affect any way
+
+---
+
+I wanna clear which is safe, by which my data doesn't removed... I wanna you to give me command to run
+
+---
+
+continue
+
+---
+
+Its okay if all are not deleted... lets just delete things which are safe only...
