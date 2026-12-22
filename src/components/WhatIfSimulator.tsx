@@ -80,7 +80,10 @@ export const WhatIfSimulator = ({
 
       {isOpen && (
         <div className="border-t border-slate-100 px-4 sm:px-6 py-4 sm:py-5 space-y-5">
-          <form onSubmit={handleAdd} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] items-end gap-3">
+          <form
+            onSubmit={handleAdd}
+            className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] items-end gap-3"
+          >
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
                 Planned Date
@@ -142,7 +145,7 @@ export const WhatIfSimulator = ({
                   </div>
                   <button
                     onClick={() => onRemove(pp.id)}
-                    className="cursor-pointer rounded-lg p-1.5 text-slate-400 sm:opacity-0 transition-all hover:bg-red-50 hover:text-red-500 sm:group-hover:opacity-100"
+                    className="cursor-pointer rounded-lg p-2 text-slate-400 [@media(hover:hover)]:opacity-0 transition-all hover:bg-red-50 hover:text-red-500 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100"
                   >
                     <X className="h-4 w-4" strokeWidth={2} />
                   </button>

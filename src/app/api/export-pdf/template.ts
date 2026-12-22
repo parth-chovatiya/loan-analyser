@@ -6,6 +6,7 @@ import type {
   RateChange,
   AmortizationResult,
 } from '@/types/loan';
+import { describePrePayment, describeMode } from '@/utils/prePayments';
 
 const fmt = (n: number) =>
   new Intl.NumberFormat('en-IN', {
@@ -191,7 +192,8 @@ export const buildReportHtml = ({
   const rateChanged = currentRate !== loan.annualRate;
 
   // Total pre-payment amount
-  const totalPPAmount = prePayments.reduce((sum, pp) => sum + pp.amount, 0);
+  // Summed from the schedule so repeating pre-payments count every time they are paid
+  const totalPPAmount = summary.withPrePayments.schedule.reduce((sum, r) => sum + r.prePayment, 0);
 
   return `<!DOCTYPE html>
 <html>
@@ -496,28 +498,37 @@ export const buildReportHtml = ({
       <tr><td>EMI</td><td>${fmt(loan.emi)}</td></tr>
       <tr><td>EMI Debit Day</td><td>${loan.emiDebitDay}</td></tr>
       <tr><td>Start Date</td><td>${fmtDate(loan.startDate)}</td></tr>
-      ${prePayments.length > 0 ? `<tr><td>Total Pre-Payments</td><td>${prePayments.length} pre-payments totalling ${fmt(totalPPAmount)}</td></tr>` : ''}
+      ${loan.emiStepUp ? `<tr><td>Yearly EMI Increase</td><td>${Number(loan.emiStepUp.pct)}% every year from ${fmtDate(loan.emiStepUp.from)}</td></tr>` : ''}
+      ${prePayments.length > 0 ? `<tr><td>Total Pre-Payments</td><td>${prePayments.length} entr${prePayments.length === 1 ? 'y' : 'ies'} totalling ${fmt(totalPPAmount)}</td></tr>` : ''}
       ${rateChanges.length > 0 ? `<tr><td>Rate Changes</td><td>${rateChanges.length} change(s)</td></tr>` : ''}
     </tbody>
   </table>
 
-  ${prePayments.length > 0 ? `
+  ${
+    prePayments.length > 0
+      ? `
   <h3>Pre-Payments</h3>
   <table class="pp-table">
-    <thead><tr><th>Date</th><th>Amount</th></tr></thead>
+    <thead><tr><th>When</th><th>Amount</th><th>Effect</th></tr></thead>
     <tbody>
-      ${prePayments.map((pp) => `<tr><td>${fmtDate(pp.date)}</td><td>${fmt(pp.amount)}</td></tr>`).join('')}
+      ${prePayments.map((pp) => `<tr><td>${describePrePayment(pp)}</td><td>${fmt(Number(pp.amount))}</td><td>${describeMode(pp)}</td></tr>`).join('')}
     </tbody>
-  </table>` : ''}
+  </table>`
+      : ''
+  }
 
-  ${rateChanges.length > 0 ? `
+  ${
+    rateChanges.length > 0
+      ? `
   <h3>Rate Changes</h3>
   <table class="rc-table">
     <thead><tr><th>Effective Date</th><th>New Rate</th></tr></thead>
     <tbody>
       ${rateChanges.map((rc) => `<tr><td>${fmtDate(rc.date)}</td><td>${rc.newRate}%</td></tr>`).join('')}
     </tbody>
-  </table>` : ''}
+  </table>`
+      : ''
+  }
 
   <!-- Summary Metrics -->
   <h2>Summary Metrics</h2>

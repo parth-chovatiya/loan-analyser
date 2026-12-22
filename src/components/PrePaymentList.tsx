@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CalendarDays, Pencil, Trash2 } from 'lucide-react';
 import type { PrePayment } from '../types/loan';
 import { formatCurrency, formatDateFull } from '../utils/formatters';
+import { describePrePayment } from '../utils/prePayments';
 import { PrePaymentForm } from './PrePaymentForm';
 
 interface Props {
@@ -34,7 +35,10 @@ export const PrePaymentList = ({ prePayments, onAdd, onUpdate, onRemove }: Props
 
   const saveEdit = (id: string) => {
     if (!editDate || !editAmount) return;
-    onUpdate({ id, date: editDate, amount: Number(editAmount) });
+    const original = prePayments.find((p) => p.id === id);
+    if (!original) return;
+    // Keep repeat and mode; only date and amount are edited inline.
+    onUpdate({ ...original, date: editDate, amount: Number(editAmount) });
     cancelEdit();
   };
 
@@ -98,20 +102,27 @@ export const PrePaymentList = ({ prePayments, onAdd, onUpdate, onRemove }: Props
                       <p className="text-sm font-semibold text-slate-900">
                         {formatCurrency(pp.amount)}
                       </p>
-                      <p className="text-xs text-slate-500">{formatDateFull(pp.date)}</p>
+                      <p className="text-xs text-slate-500">
+                        {pp.repeat ? describePrePayment(pp) : formatDateFull(pp.date)}
+                      </p>
+                      {pp.mode === 'emi' && (
+                        <span className="mt-1 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                          Lowers EMI
+                        </span>
+                      )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-1 sm:opacity-0 transition-all sm:group-hover:opacity-100">
+                  <div className="flex items-center gap-1 [@media(hover:hover)]:opacity-0 transition-all [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100">
                     <button
                       onClick={() => startEdit(pp)}
-                      className="cursor-pointer rounded-lg p-1.5 text-slate-400 transition-all hover:bg-blue-50 hover:text-blue-500"
+                      className="cursor-pointer rounded-lg p-2 text-slate-400 transition-all hover:bg-blue-50 hover:text-blue-500"
                       title="Edit"
                     >
                       <Pencil className="h-4 w-4" strokeWidth={2} />
                     </button>
                     <button
                       onClick={() => onRemove(pp.id)}
-                      className="cursor-pointer rounded-lg p-1.5 text-slate-400 transition-all hover:bg-red-50 hover:text-red-500"
+                      className="cursor-pointer rounded-lg p-2 text-slate-400 transition-all hover:bg-red-50 hover:text-red-500"
                       title="Delete"
                     >
                       <Trash2 className="h-4 w-4" strokeWidth={2} />

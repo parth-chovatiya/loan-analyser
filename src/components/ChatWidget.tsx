@@ -57,7 +57,7 @@ export const ChatWidget = ({ loan, prePayments, rateChanges }: Props) => {
       {/* Floating Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`cursor-pointer fixed bottom-5 right-5 z-50 flex items-center justify-center rounded-full shadow-lg transition-all duration-300 hover:shadow-xl hover:scale-105 active:scale-95 ${
+        className={`cursor-pointer fixed bottom-5 right-5 z-50 max-sm:bottom-[calc(5rem+env(safe-area-inset-bottom))] max-sm:right-4 flex items-center justify-center rounded-full shadow-lg transition-all duration-300 hover:shadow-xl hover:scale-105 active:scale-95 ${
           isOpen
             ? 'h-12 w-12 bg-slate-700 text-white shadow-slate-700/25 hover:shadow-slate-700/35 sm:h-14 sm:w-14'
             : 'h-14 w-14 bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-blue-600/30 hover:shadow-blue-600/40'
@@ -100,8 +100,12 @@ export const ChatWidget = ({ loan, prePayments, rateChanges }: Props) => {
                   <Bot className="h-4 w-4 text-white" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-white sm:text-slate-900">Loan Assistant</h3>
-                  <p className="text-[10px] text-blue-100 sm:text-slate-400 leading-tight">AI-powered</p>
+                  <h3 className="text-sm font-semibold text-white sm:text-slate-900">
+                    Loan Assistant
+                  </h3>
+                  <p className="text-[10px] text-blue-100 sm:text-slate-400 leading-tight">
+                    AI-powered
+                  </p>
                 </div>
               </div>
               <div className="flex items-center gap-1">
@@ -133,7 +137,9 @@ export const ChatWidget = ({ loan, prePayments, rateChanges }: Props) => {
                   </div>
                   <div>
                     <p className="text-sm font-medium text-slate-700">Ask about your loan</p>
-                    <p className="text-xs text-slate-400 mt-1">Your loan details are sent to OpenAI to generate responses</p>
+                    <p className="text-xs text-slate-400 mt-1">
+                      Your loan details are sent to OpenAI to generate responses
+                    </p>
                   </div>
                   <div className="flex flex-wrap justify-center gap-2 mt-2">
                     {SUGGESTIONS.map((s) => (
@@ -169,9 +175,18 @@ export const ChatWidget = ({ loan, prePayments, rateChanges }: Props) => {
                     <div style={{ whiteSpace: 'pre-wrap' }}>
                       {msg.content || (
                         <span className="inline-flex items-center gap-1 py-0.5">
-                          <span className="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce" style={{ animationDelay: '0ms' }} />
-                          <span className="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce" style={{ animationDelay: '150ms' }} />
-                          <span className="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce" style={{ animationDelay: '300ms' }} />
+                          <span
+                            className="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce"
+                            style={{ animationDelay: '0ms' }}
+                          />
+                          <span
+                            className="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce"
+                            style={{ animationDelay: '150ms' }}
+                          />
+                          <span
+                            className="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce"
+                            style={{ animationDelay: '300ms' }}
+                          />
                         </span>
                       )}
                     </div>
@@ -204,7 +219,8 @@ export const ChatWidget = ({ loan, prePayments, rateChanges }: Props) => {
               </div>
               {/* AI Disclaimer */}
               <p className="text-[10px] text-slate-400 text-center mt-2 leading-tight">
-                AI-generated responses may not always be accurate. Verify important details independently.
+                AI-generated responses may not always be accurate. Verify important details
+                independently.
               </p>
             </div>
           </div>

@@ -3,6 +3,7 @@ import type { LoanInput, PrePayment, RateChange, AmortizationRow } from '../type
 import type { ScenarioIntent } from '../types/chat';
 import { calculateAmortization } from './amortization';
 import { generateSummary } from './summary';
+import { describePrePayment, describeMode } from './prePayments';
 
 interface YearlyBreakdown {
   year: number;
@@ -106,6 +107,10 @@ export const buildEnrichedContext = (
     `Monthly EMI: ${formatINR(loan.emi)}`,
     `Loan Start Date: ${loan.startDate}`,
     `EMI Debit Day: ${loan.emiDebitDay}`,
+    ...(loan.emiStepUp
+      ? [`Planned EMI increase: ${loan.emiStepUp.pct}% every year from ${loan.emiStepUp.from}`]
+      : []),
+    `Current scheduled EMI: ${formatINR(wp.schedule.find((r) => r.date >= new Date().toISOString().slice(0, 10))?.emi ?? loan.emi)}`,
     ``,
     `--- With Pre-Payments ---`,
     `Total Interest: ${formatINR(wp.totalInterest)}`,
@@ -136,9 +141,13 @@ export const buildEnrichedContext = (
     prePayments.length > 0
       ? prePayments
           .map((pp) => {
+            const effect = describeMode(pp);
+            if (pp.repeat) {
+              return `${describePrePayment(pp)}: ${formatINR(pp.amount)} each time (${effect})`;
+            }
             const row = wp.schedule.find((r) => r.date.startsWith(pp.date.substring(0, 7)));
             const balanceAfter = row ? row.closingBalance : 'N/A';
-            return `${pp.date}: ${formatINR(pp.amount)} → Balance after: ${typeof balanceAfter === 'number' ? formatINR(balanceAfter) : balanceAfter}`;
+            return `${pp.date}: ${formatINR(pp.amount)} (${effect}) → Balance after: ${typeof balanceAfter === 'number' ? formatINR(balanceAfter) : balanceAfter}`;
           })
           .join('\n')
       : 'No pre-payments configured.';

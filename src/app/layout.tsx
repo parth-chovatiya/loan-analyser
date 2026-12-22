@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import { CookieConsent } from '../components/CookieConsent';
 import './globals.css';
@@ -7,6 +7,13 @@ const siteUrl = 'https://loananalyzer.parthchovatiya.tech';
 const title = 'Loan Analyser - Free EMI Calculator & Pre-Payment Planner';
 const description =
   'Free online loan analysis tool for India. Calculate EMI breakdowns, plan pre-payments to save lakhs in interest, simulate what-if scenarios, track rate changes, and get smart repayment strategies. Works for home loans, personal loans, and car loans.';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#2563eb',
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

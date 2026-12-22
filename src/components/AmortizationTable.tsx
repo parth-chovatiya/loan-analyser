@@ -30,6 +30,8 @@ export const AmortizationTable = ({
     }
   }, [schedule]);
 
+  const hasEmiChanges = schedule.some((row) => row.emi !== schedule[0]?.emi);
+
   const hasRateChanges =
     schedule.length > 1 &&
     schedule.some((row, i) => i > 0 && row.annualRate !== schedule[i - 1].annualRate);
@@ -52,6 +54,7 @@ export const AmortizationTable = ({
             </h2>
             <p className="text-xs text-slate-500">
               {schedule.length} months
+              <span className="sm:hidden"> · swipe sideways for all columns</span>
               {isSimulated && actualScheduleLength && actualScheduleLength !== schedule.length && (
                 <span className="text-amber-600"> (was {actualScheduleLength})</span>
               )}
@@ -60,21 +63,20 @@ export const AmortizationTable = ({
         </div>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table className="w-full whitespace-nowrap text-left text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
               <th className="py-3 px-2 sm:px-4">#</th>
               <th className="py-3 px-2 sm:px-3">Date</th>
-              {hasRateChanges && (
-                <th className="hidden md:table-cell py-3 px-3 text-right">Rate</th>
-              )}
-              <th className="hidden md:table-cell py-3 px-3 text-right">Opening</th>
+              {hasRateChanges && <th className="py-3 px-2 sm:px-3 text-right">Rate</th>}
+              {hasEmiChanges && <th className="py-3 px-2 sm:px-3 text-right">EMI</th>}
+              <th className="py-3 px-2 sm:px-3 text-right">Opening</th>
               <th className="py-3 px-2 sm:px-3 text-right">Interest</th>
               <th className="py-3 px-2 sm:px-3 text-right">Principal</th>
               <th className="py-3 px-2 sm:px-3 text-right">Pre-Pay</th>
-              <th className="hidden lg:table-cell py-3 px-3 text-right">Total</th>
-              <th className="hidden lg:table-cell py-3 px-3 text-right">Cum. Interest</th>
-              <th className="hidden lg:table-cell py-3 px-3 text-right">Cum. Principal</th>
+              <th className="py-3 px-2 sm:px-3 text-right">Total</th>
+              <th className="py-3 px-2 sm:px-3 text-right">Cum. Interest</th>
+              <th className="py-3 px-2 sm:px-3 text-right">Cum. Principal</th>
               <th className="py-3 px-2 sm:px-3 text-right">Closing</th>
             </tr>
           </thead>
@@ -135,12 +137,17 @@ export const AmortizationTable = ({
                     </td>
                     {hasRateChanges && (
                       <td
-                        className={`hidden md:table-cell py-2.5 px-3 text-right tabular-nums text-xs ${rateChanged ? 'font-bold text-indigo-600' : 'text-slate-400'}`}
+                        className={`py-2.5 px-2 sm:px-3 text-right tabular-nums text-xs ${rateChanged ? 'font-bold text-indigo-600' : 'text-slate-400'}`}
                       >
                         {row.annualRate}%
                       </td>
                     )}
-                    <td className="hidden md:table-cell py-2.5 px-3 text-right tabular-nums text-xs">
+                    {hasEmiChanges && (
+                      <td className="py-2.5 px-2 sm:px-3 text-right tabular-nums text-xs">
+                        {formatCurrency(row.emi)}
+                      </td>
+                    )}
+                    <td className="py-2.5 px-2 sm:px-3 text-right tabular-nums text-xs">
                       {formatCurrency(row.openingBalance)}
                     </td>
                     <td className="py-2.5 px-2 sm:px-3 text-right tabular-nums text-xs text-rose-600">
@@ -160,13 +167,13 @@ export const AmortizationTable = ({
                         <span className="text-slate-200">-</span>
                       )}
                     </td>
-                    <td className="hidden lg:table-cell py-2.5 px-3 text-right tabular-nums text-xs font-medium">
+                    <td className="py-2.5 px-2 sm:px-3 text-right tabular-nums text-xs font-medium">
                       {formatCurrency(row.totalPayment)}
                     </td>
-                    <td className="hidden lg:table-cell py-2.5 px-3 text-right tabular-nums text-xs text-rose-500">
+                    <td className="py-2.5 px-2 sm:px-3 text-right tabular-nums text-xs text-rose-500">
                       {formatCurrency(cumulativeInterest)}
                     </td>
-                    <td className="hidden lg:table-cell py-2.5 px-3 text-right tabular-nums text-xs text-emerald-600">
+                    <td className="py-2.5 px-2 sm:px-3 text-right tabular-nums text-xs text-emerald-600">
                       {formatCurrency(cumulativePrincipal)}
                     </td>
                     <td className="py-2.5 px-2 sm:px-3 text-right tabular-nums text-xs font-bold text-slate-700">

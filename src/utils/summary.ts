@@ -7,7 +7,12 @@ export const generateSummary = (
   rateChanges: RateChange[] = [],
 ): LoanSummary => {
   const withPrePayments = calculateAmortization(loan, prePayments, rateChanges);
-  const withoutPrePayments = calculateAmortization(loan, [], rateChanges);
+  // Baseline = the original schedule: no pre-payments and no planned EMI step-ups.
+  const withoutPrePayments = calculateAmortization(
+    { ...loan, emiStepUp: undefined },
+    [],
+    rateChanges,
+  );
 
   return {
     withPrePayments,
