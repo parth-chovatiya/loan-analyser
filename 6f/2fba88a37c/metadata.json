@@ -1,0 +1,44 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "6f2fba88a37c",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 8,
+  "files_touched": [
+    "src/app/api/chat/route.ts",
+    "src/app/api/export-pdf/route.ts",
+    "src/app/api/export-pdf/template.ts",
+    "src/app/api/recommend/route.ts",
+    "src/utils/validation.ts"
+  ],
+  "sessions": [
+    {
+      "metadata": "/6f/2fba88a37c/0/metadata.json",
+      "transcript": "/6f/2fba88a37c/0/full.jsonl",
+      "compact_transcript": "/6f/2fba88a37c/0/transcript.jsonl",
+      "content_hash": "/6f/2fba88a37c/0/content_hash.txt",
+      "prompt": "/6f/2fba88a37c/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 22,
+    "cache_creation_tokens": 17426,
+    "cache_read_tokens": 2986081,
+    "output_tokens": 8657,
+    "api_call_count": 11
+  },
+  "redaction": {
+    "replacements": 16,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 16,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

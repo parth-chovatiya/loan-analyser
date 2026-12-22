@@ -1,0 +1,3 @@
+<task-notification>
+<summary>Commit security review found: HTML injection in server-side headless browser / SSRF in src/app/api/export-pdf/template.ts</summary>
+</task-notification>
