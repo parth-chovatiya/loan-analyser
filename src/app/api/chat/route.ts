@@ -1,14 +1,13 @@
 import OpenAI from 'openai';
 import type { ChatRequest, ScenarioIntent } from '@/types/chat';
 import { buildEnrichedContext, hasWhatIfKeywords, computeScenario } from '@/utils/chatContext';
+import { parseLoanPayload } from '@/utils/validation';
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
-const detectScenarioIntent = async (
-  userMessage: string,
-): Promise<ScenarioIntent> => {
+const detectScenarioIntent = async (userMessage: string): Promise<ScenarioIntent> => {
   const response = await openai.chat.completions.create({
     model: 'gpt-4o-mini',
     messages: [
@@ -58,7 +57,15 @@ Rules:
 export const POST = async (request: Request) => {
   try {
     const body: ChatRequest = await request.json();
-    const { messages, loan, prePayments, rateChanges } = body;
+    const { messages } = body;
+    const parsed = parseLoanPayload(body);
+    if (parsed.error !== null) {
+      return new Response(JSON.stringify({ error: parsed.error }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    const { loan, prePayments, rateChanges } = parsed.data;
 
     if (!messages || messages.length === 0) {
       return new Response(JSON.stringify({ error: 'Messages are required' }), {

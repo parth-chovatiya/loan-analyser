@@ -1,17 +1,11 @@
 import puppeteer from 'puppeteer-core';
 import chromium from '@sparticuz/chromium';
 import { execSync } from 'child_process';
-import type { LoanInput, PrePayment, RateChange } from '@/types/loan';
+import type { PrePayment } from '@/types/loan';
+import { parseLoanPayload, parsePrePayment } from '@/utils/validation';
 import { generateSummary } from '@/utils/summary';
 import { calculateAmortization } from '@/utils/amortization';
 import { buildReportHtml } from './template';
-
-interface RequestBody {
-  loan: LoanInput;
-  prePayments: PrePayment[];
-  rateChanges: RateChange[];
-  plannedPrePayments?: PrePayment[];
-}
 
 export const maxDuration = 30;
 
@@ -21,11 +15,7 @@ const getLocalChromePath = (): string | null => {
       '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
       '/Applications/Chromium.app/Contents/MacOS/Chromium',
     ],
-    linux: [
-      '/usr/bin/google-chrome',
-      '/usr/bin/chromium-browser',
-      '/usr/bin/chromium',
-    ],
+    linux: ['/usr/bin/google-chrome', '/usr/bin/chromium-browser', '/usr/bin/chromium'],
     win32: [
       'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
       'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
@@ -46,20 +36,26 @@ const getLocalChromePath = (): string | null => {
 export const POST = async (request: Request) => {
   let browser;
   try {
-    const body: RequestBody = await request.json();
-    const { loan, prePayments = [], rateChanges = [], plannedPrePayments = [] } = body;
-
-    if (!loan) {
-      return new Response(JSON.stringify({ error: 'Loan data is required' }), {
+    const body: unknown = await request.json();
+    // Everything rendered into the PDF comes from here: strictly typed, dates YYYY-MM-DD.
+    const parsed = parseLoanPayload(body);
+    const rawPlanned = (body as { plannedPrePayments?: unknown }).plannedPrePayments ?? [];
+    const plannedPrePayments = Array.isArray(rawPlanned)
+      ? rawPlanned.slice(0, 500).map(parsePrePayment)
+      : [null];
+    if (parsed.error !== null || plannedPrePayments.some((p) => p === null)) {
+      return new Response(JSON.stringify({ error: parsed.error ?? 'Invalid pre-payment' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' },
       });
     }
+    const { loan, prePayments, rateChanges } = parsed.data;
+    const planned = plannedPrePayments as PrePayment[];
 
     const summary = generateSummary(loan, prePayments, rateChanges);
-    const isSimulated = plannedPrePayments.length > 0;
+    const isSimulated = planned.length > 0;
     const activeResult = isSimulated
-      ? calculateAmortization(loan, [...prePayments, ...plannedPrePayments], rateChanges)
+      ? calculateAmortization(loan, [...prePayments, ...planned], rateChanges)
       : summary.withPrePayments;
 
     const html = buildReportHtml({
@@ -83,7 +79,15 @@ export const POST = async (request: Request) => {
     const page = await browser.newPage();
     // A4 = 210mm wide, minus 10mm left + 10mm right = 190mm printable ≈ 718px at 96dpi
     await page.setViewport({ width: 718, height: 1024 });
-    await page.setContent(html, { waitUntil: 'networkidle0' });
+    // Defence in depth: the report is static HTML with inline styles, so the page
+    // needs no scripts and no network. Block both.
+    await page.setJavaScriptEnabled(false);
+    await page.setRequestInterception(true);
+    page.on('request', (req) => {
+      if (req.url().startsWith('data:') || req.url() === 'about:blank') req.continue();
+      else req.abort();
+    });
+    await page.setContent(html, { waitUntil: 'load' });
 
     const pdfBuffer = await page.pdf({
       format: 'A4',

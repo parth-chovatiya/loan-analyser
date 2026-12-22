@@ -23,7 +23,10 @@ const fmtCompact = (n: number): string => {
   return String(Math.round(n));
 };
 
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}/;
+
 const fmtDate = (d: string) => {
+  if (!ISO_DATE.test(d)) return '';
   const [y, m, day] = d.split('-');
   const months = [
     'Jan',
@@ -43,6 +46,7 @@ const fmtDate = (d: string) => {
 };
 
 const fmtShort = (d: string) => {
+  if (!ISO_DATE.test(d)) return '';
   const [y, m] = d.split('-');
   const months = [
     'Jan',

@@ -1,28 +1,14 @@
 import { NextResponse } from 'next/server';
-import type { LoanInput, PrePayment, RateChange } from '@/types/loan';
-import { validateLoan } from '@/utils/validation';
+import { parseLoanPayload } from '@/utils/validation';
 import { getRecommendations } from '@/services/recommendations';
-
-interface RequestBody {
-  loan: LoanInput;
-  prePayments: PrePayment[];
-  rateChanges: RateChange[];
-}
 
 export const POST = async (request: Request) => {
   try {
-    const body: RequestBody = await request.json();
-    const { loan, prePayments = [], rateChanges = [] } = body;
-
-    if (!loan) {
-      return NextResponse.json({ error: 'Loan data is required' }, { status: 400 });
+    const parsed = parseLoanPayload(await request.json());
+    if (parsed.error !== null) {
+      return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
-
-    const validationError = validateLoan(loan);
-    if (validationError) {
-      return NextResponse.json({ error: validationError }, { status: 400 });
-    }
-
+    const { loan, prePayments, rateChanges } = parsed.data;
     const result = getRecommendations(loan, prePayments, rateChanges);
     return NextResponse.json(result);
   } catch {
